@@ -133,6 +133,14 @@ export default function AISandboxPage() {
     files: [],
     lastProcessedPosition: 0
   });
+  const assistantQuickStartPrompt = `Build a web app that lets me create and use my own AI assistant. It should include:
+- A setup flow to name the assistant, define its role, and write a system prompt.
+- Optional personality sliders (tone, formality, verbosity) and a memory toggle.
+- A chat interface with message history, editable system prompt, and clear conversation button.
+- A prompt library panel with reusable instructions.
+- A clean, modern UI with responsive layout and accessible form controls.
+
+Use mock data for any AI responses so the UI is fully functional.`;
 
   // Clear old conversation data on component mount and create/restore sandbox
   useEffect(() => {
@@ -2334,6 +2342,22 @@ Focus on the key sections and content, making it clean and modern while preservi
     }
   };
 
+  const startQuickStart = async (prompt: string) => {
+    setHomeScreenFading(true);
+    const sandboxPromise = !sandboxData ? createSandbox(true) : Promise.resolve();
+
+    setTimeout(async () => {
+      setShowHomeScreen(false);
+      setHomeScreenFading(false);
+      await sandboxPromise;
+      setAiChatInput(prompt);
+      setTimeout(() => {
+        const textarea = document.querySelector('textarea') as HTMLTextAreaElement | null;
+        textarea?.focus();
+      }, 150);
+    }, 500);
+  };
+
   const handleHomeScreenSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!homeUrlInput.trim()) return;
@@ -2956,6 +2980,29 @@ Focus on the key sections and content, making it clean and modern.`;
                   )}
               </form>
               
+              <div className="mt-6 flex flex-col items-center justify-center gap-3">
+                <div className="text-xs uppercase tracking-[0.2em] text-zinc-400">Quick start</div>
+                <button
+                  type="button"
+                  onClick={() => startQuickStart(assistantQuickStartPrompt)}
+                  className="group w-full max-w-xl rounded-2xl border border-orange-200 bg-white/80 backdrop-blur-sm px-5 py-4 text-left shadow-sm transition-all hover:border-orange-300 hover:bg-white"
+                >
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <div className="text-base font-semibold text-[#36322F]">Build your own AI assistant</div>
+                      <div className="mt-1 text-sm text-zinc-500">
+                        Create a custom assistant with roles, memory settings, and a full chat UI.
+                      </div>
+                    </div>
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#36322F] text-white transition-transform group-hover:translate-x-1">
+                      <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                      </svg>
+                    </div>
+                  </div>
+                </button>
+              </div>
+
               {/* Model Selector */}
               <div className="mt-6 flex items-center justify-center animate-[fadeIn_1s_ease-out]">
                 <select
